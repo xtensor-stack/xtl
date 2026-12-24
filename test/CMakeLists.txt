@@ -117,6 +117,7 @@ if(nlohmann_json_FOUND)
     endif()
 endif()
 
+set(XTL_TEST_TARGETS "")
 foreach(filename IN LISTS XTL_TESTS)
     get_filename_component(targetname ${filename} NAME_WE)
 
@@ -125,11 +126,17 @@ foreach(filename IN LISTS XTL_TESTS)
     target_link_libraries(${targetname} xtl doctest::doctest Threads::Threads ${nlohmann_json_TARGET})
 
     add_test(NAME ${targetname} COMMAND ${targetname})
+    list(APPEND XTL_TEST_TARGETS ${targetname})
 endforeach()
 
-add_executable(test_xtl main.cpp ${XTL_TESTS} ${XTL_HEADERS})
+# The platform CI jobs build and run this combined executable directly.
+add_executable(test_xtl EXCLUDE_FROM_ALL main.cpp ${XTL_TESTS} ${XTL_HEADERS})
 target_include_directories(test_xtl PRIVATE ${XTL_INCLUDE_DIR})
 target_link_libraries(test_xtl xtl doctest::doctest Threads::Threads ${nlohmann_json_TARGET})
 
-add_custom_target(xtest COMMAND test_xtl DEPENDS test_xtl)
-add_test(NAME xtest COMMAND test_xtl)
+add_custom_target(xtest
+    COMMAND "${CMAKE_CTEST_COMMAND}" --output-on-failure -C "$<CONFIG>"
+    WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}"
+    VERBATIM
+)
+add_dependencies(xtest ${XTL_TEST_TARGETS})

@@ -22,7 +22,8 @@ enables ``BUILD_TESTS``.
 
 If the ``BUILD_TESTS`` option is enabled, the following target is available:
 
-- xtest: builds an run the test suite.
+- xtest: builds the test executables and runs them with CTest. Set
+  ``CTEST_PARALLEL_LEVEL`` to run tests in parallel.
 
 For instance, building the test suite of ``xtl`` where the sources of ``gtest`` are located in e.g. ``/usr/share/gtest``:
 
