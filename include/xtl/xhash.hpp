@@ -72,8 +72,8 @@ namespace xtl
             // Handle the last few bytes of the input array
             switch(len)
             {
-            case 3: h ^= static_cast<uint32_t>(data[2] << 16);
-            case 2: h ^= static_cast<uint32_t>(data[1] << 8);
+            case 3: h ^= static_cast<uint32_t>(data[2] << 16); [[fallthrough]];
+            case 2: h ^= static_cast<uint32_t>(data[1] << 8); [[fallthrough]];
             case 1: h ^= static_cast<uint32_t>(data[0]);
                 h *= m;
             };
@@ -170,8 +170,8 @@ namespace xtl
 
             switch (length)
             {
-            case 3: t ^= data[2] << 16;
-            case 2: t ^= data[1] << 8;
+            case 3: t ^= static_cast<uint32_t>(data[2] << 16); [[fallthrough]];
+            case 2: t ^= static_cast<uint32_t>(data[1] << 8); [[fallthrough]];
             case 1: t ^= data[0];
             };
 
@@ -201,7 +201,7 @@ namespace xtl
 
     inline uint64_t murmur2_x64(const void* buffer, std::size_t length, uint64_t seed)
     {
-        return detail::murmur_hash<8>(buffer, length, seed);
+        return detail::murmur_hash<8>(buffer, length, static_cast<std::size_t>(seed));
     }
 }
 

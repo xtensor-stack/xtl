@@ -173,5 +173,30 @@ namespace xtl
     {
         EXPECT_TRUE(sanity_test(&hash_bytes, sizeof(std::size_t)));
     }
+
+    TEST(hash, murmur2)
+    {
+        // Lengths 5, 6 and 7 go through each tail case of the byte switches
+        alignas(8) const char data[] = "xtensor-stack";
+        const uint32_t seed = 0x9747b28c;
+        if (endianness() == endian::little_endian)
+        {
+            EXPECT_EQ(murmur2_x86(data, 5, seed), 0x0d85f593u);
+            EXPECT_EQ(murmur2_x86(data, 6, seed), 0xa096f828u);
+            EXPECT_EQ(murmur2_x86(data, 7, seed), 0xfc9742b5u);
+            EXPECT_EQ(murmur2_x86(data, 13, seed), 0x798f8cfeu);
+#if INTPTR_MAX == INT64_MAX
+            EXPECT_EQ(murmur2_x64(data, 5, seed), 0x7a21bdb5ac717c92u);
+            EXPECT_EQ(murmur2_x64(data, 6, seed), 0x9494e2889aa46f17u);
+            EXPECT_EQ(murmur2_x64(data, 7, seed), 0x55893cf4db68ced5u);
+            EXPECT_EQ(murmur2_x64(data, 13, seed), 0x77b9ff8deb63299au);
+#elif INTPTR_MAX == INT32_MAX
+            EXPECT_EQ(murmur2_x64(data, 5, seed), 0x9737b872u);
+            EXPECT_EQ(murmur2_x64(data, 6, seed), 0xb2212a8au);
+            EXPECT_EQ(murmur2_x64(data, 7, seed), 0x8d824ab6u);
+            EXPECT_EQ(murmur2_x64(data, 13, seed), 0xd4dd5a41u);
+#endif
+        }
+    }
 }
 
