@@ -59,6 +59,8 @@ namespace xtl
 
         virtual ~node_implem() {}
 
+        using B::get_value;
+
         int get_value(T) const override
         {
             if (std::is_same<T, int>::value)
@@ -80,6 +82,10 @@ namespace xtl
         }
 
         virtual ~scatter_node() {}
+
+        using node<int>::get_value;
+        using node<double>::get_value;
+        using node<std::string>::get_value;
 
         template <class T>
         int do_get_value(T arg) const
@@ -105,6 +111,9 @@ namespace xtl
         EXPECT_EQ(0, t.do_get_value(int(0)));
         EXPECT_EQ(1, t.do_get_value(double(0)));
         EXPECT_EQ(2, t.do_get_value(std::string()));
+        // Calls on the complete hierarchy must also see the inherited overloads.
+        EXPECT_EQ(1, t.get_value(0.0));
+        EXPECT_EQ(2, t.get_value(std::string()));
         EXPECT_EQ(1, t.get_int());
         EXPECT_EQ(2.5, t.get_double());
     }
