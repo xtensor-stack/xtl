@@ -14,6 +14,7 @@
 #include <any>
 #include <sstream>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 #include "test_common_macros.hpp"
@@ -237,6 +238,96 @@ namespace xtl
 
         auto res6 = oi1 && oi2;
         EXPECT_EQ(res6, optional(i1 && i2, true));
+    }
+
+    TEST(xoptional, logical_not)
+    {
+        struct mask
+        {
+            int value;
+            int operator!() const { return value == 0 ? -1 : 0; }
+        };
+
+        auto result = !xoptional<mask>(mask{0});
+        static_assert(std::is_same_v<decltype(result), xoptional<int>>);
+        ASSERT_TRUE(result.has_value());
+        EXPECT_EQ(result.value(), -1);
+        EXPECT_FALSE((!missing<mask>()).has_value());
+
+        auto scalar = !xoptional<int>(0);
+        static_assert(std::is_same_v<decltype(scalar), xoptional<bool>>);
+        EXPECT_TRUE(scalar.value());
+        EXPECT_FALSE((!missing<int>()).has_value());
+    }
+
+    template <class R>
+    struct counted_negation
+    {
+        R result;
+        int& calls;
+
+        R operator!() const
+        {
+            ++calls;
+            return result;
+        }
+    };
+
+    TEST(xoptional, logical_not_reference)
+    {
+        int calls = 0;
+        int value = -2;
+        auto input = optional(counted_negation<int&>{value, calls}, true);
+        auto result = !input;
+        static_assert(std::is_same_v<decltype(result), xoptional<int>>);
+        value = 0;
+        ASSERT_TRUE(result.has_value());
+        EXPECT_EQ(result.value(), -2);
+        EXPECT_EQ(calls, 1);
+
+        input.has_value() = false;
+        EXPECT_FALSE((!input).has_value());
+        EXPECT_EQ(calls, 1);
+    }
+
+    TEST(xoptional, logical_not_array_reference)
+    {
+        int calls = 0;
+        int values[] = {-2, -1};
+        auto input = optional(counted_negation<const int (&)[2]>{values, calls}, true);
+        auto result = !input;
+        static_assert(std::is_same_v<decltype(result), xoptional<bool>>);
+        values[0] = 4;
+        ASSERT_TRUE(result.has_value());
+        EXPECT_TRUE(result.value());
+        EXPECT_EQ(calls, 1);
+
+        input.has_value() = false;
+        EXPECT_FALSE((!input).has_value());
+        EXPECT_EQ(calls, 1);
+    }
+
+    TEST(xoptional, logical_not_proxy)
+    {
+        struct bit_reference
+        {
+            bool& bit;
+            operator bool() const { return bit; }
+        };
+
+        int calls = 0;
+        bool bit = true;
+        auto input = optional(counted_negation<bit_reference>{{bit}, calls}, true);
+        auto result = !input;
+        static_assert(std::is_same_v<decltype(result), xoptional<bool>>);
+        bit = false;
+        ASSERT_TRUE(result.has_value());
+        EXPECT_TRUE(result.value());
+        EXPECT_EQ(calls, 1);
+
+        input.has_value() = false;
+        EXPECT_FALSE((!input).has_value());
+        EXPECT_EQ(calls, 1);
     }
 
     TEST(xoptional, free_functions)
