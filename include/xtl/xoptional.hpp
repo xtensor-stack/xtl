@@ -1032,11 +1032,23 @@ namespace xtl
         return e1.has_value() ? e1.value() && e2 : missing<value_type>();
     }
 
+    namespace detail
+    {
+        // A missing xoptional still needs a value. Keep the bool conversion
+        // for non-storable proxies and avoid decaying array references to pointers.
+        template <class R, class V = std::conditional_t<std::is_reference_v<R>, std::decay_t<R>, R>,
+                  bool CanStore = !std::is_array_v<std::remove_reference_t<R>> &&
+                                  std::is_default_constructible_v<V> && std::is_constructible_v<V, R>>
+        using optional_negation_t = std::enable_if_t<CanStore || std::is_convertible_v<R, bool>,
+                                                     xoptional<std::conditional_t<CanStore, V, bool>>>;
+    }
+
     template <class T, class B>
     inline auto operator!(const xoptional<T, B>& e) noexcept
-        -> xoptional<bool>
+        -> detail::optional_negation_t<decltype(!e.value())>
     {
-        return e.has_value() ? !e.value() : missing<bool>();
+        using result_type = detail::optional_negation_t<decltype(!e.value())>;
+        return e.has_value() ? result_type(!e.value()) : result_type();
     }
 
     template <class T1, class B1, class T2, class B2>
