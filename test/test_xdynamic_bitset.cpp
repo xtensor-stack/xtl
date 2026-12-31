@@ -466,11 +466,23 @@ namespace xtl
         test_count(b);
     }
 
+    TEST(xdynamic_bitset, count_empty)
+    {
+        bitset b;
+        EXPECT_EQ(0u, b.count());
+    }
+
     TEST(xdynamic_bitset_view, count)
     {
         std::array<uint64_t, 2> bs = {0, 0};
         bitset_view b(bs.data(), 80);
         test_count(b);
+    }
+
+    TEST(xdynamic_bitset_view, count_empty)
+    {
+        bitset_view b(nullptr, 0);
+        EXPECT_EQ(0u, b.count());
     }
 
     template <class B>
