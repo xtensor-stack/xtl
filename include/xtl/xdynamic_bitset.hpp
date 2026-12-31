@@ -1008,6 +1008,11 @@ namespace xtl
     template <class B>
     inline auto xdynamic_bitset_base<B>::count() const noexcept -> size_type
     {
+        if (m_buffer.empty())
+        {
+            return 0;
+        }
+
         static constexpr unsigned char table[] =
         {
             0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4, 1, 2, 2, 3, 2, 3, 3, 4, 2, 3, 3, 4, 3, 4, 4, 5,
